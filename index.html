@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Result Management System - Hasibul Hasan</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f0fdf4; color: #333; }
+    header { background: #065f46; color: #fff; padding: 18px; text-align: center; }
+    .container { max-width: 900px; margin: 25px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px; }
+    input, button { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+    button { background: #065f46; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #047857; }
+    .btn-del { background: #dc2626; padding: 5px 10px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+    th { background: #ecfdf5; }
+    footer { text-align: center; padding: 15px; color: #666; font-size: 13px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Students Result Management System</h1>
+    <p>Record Marks & Auto-Calculate Grades</p>
+  </header>
+
+  <div class="container">
+    <h3>Add Student Result</h3>
+    <div class="form-grid">
+      <input type="text" id="roll" placeholder="Roll Number">
+      <input type="text" id="name" placeholder="Student Name">
+      <input type="text" id="subject" placeholder="Subject">
+      <input type="number" id="marks" placeholder="Marks (0-100)" min="0" max="100">
+      <button onclick="addResult()">Save Result</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Roll</th>
+          <th>Student Name</th>
+          <th>Subject</th>
+          <th>Marks</th>
+          <th>Grade</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="resultList"></tbody>
+    </table>
+  </div>
+
+  <footer>Developed by <strong>Hasibul Hasan</strong> | Diploma in CST (6th Semester)</footer>
+
+  <script>
+    let results = JSON.parse(localStorage.getItem('srms_results')) || [
+      { roll: '60101', name: 'Hasibul Hasan', subject: 'Web Development', marks: 88, grade: 'A+' }
+    ];
+
+    function getGrade(m) {
+      if (m >= 80) return 'A+';
+      if (m >= 70) return 'A';
+      if (m >= 60) return 'A-';
+      if (m >= 50) return 'B';
+      if (m >= 40) return 'C';
+      return 'F';
+    }
+
+    function renderResults() {
+      const tbody = document.getElementById('resultList');
+      tbody.innerHTML = '';
+      results.forEach((r, i) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.roll}</td>
+            <td>${r.name}</td>
+            <td>${r.subject}</td>
+            <td>${r.marks}</td>
+            <td><strong>${r.grade}</strong></td>
+            <td><button class="btn-del" onclick="deleteResult(${i})">Delete</button></td>
+          </tr>`;
+      });
+      localStorage.setItem('srms_results', JSON.stringify(results));
+    }
+
+    function addResult() {
+      const roll = document.getElementById('roll').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const subject = document.getElementById('subject').value.trim();
+      const marks = parseInt(document.getElementById('marks').value);
+      if (!roll || !name || !subject || isNaN(marks) || marks < 0 || marks > 100) {
+        return alert('Please enter valid details (Marks 0-100)!');
+      }
+      results.push({ roll, name, subject, marks, grade: getGrade(marks) });
+      document.getElementById('roll').value = '';
+      document.getElementById('name').value = '';
+      document.getElementById('subject').value = '';
+      document.getElementById('marks').value = '';
+      renderResults();
+    }
+
+    function deleteResult(i) {
+      results.splice(i, 1);
+      renderResults();
+    }
+
+    renderResults();
+  </script>
+</body>
+</html>
